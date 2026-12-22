@@ -1,0 +1,46 @@
+---
+title: SECOTRON Docs
+description: Documentation for SECOTRON products.
+template: splash
+hero:
+  tagline: Guides, references and tested setups for SECOTRON's security products.
+  actions:
+    - text: Azure Key Vault KSP
+      link: /ksp/
+      icon: right-arrow
+    - text: Quick start
+      link: /ksp/get-started/quickstart/
+      icon: rocket
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+
+## Products
+
+<CardGrid>
+  <LinkCard
+    title="Azure Key Vault KSP"
+    description="A Windows CNG Key Storage Provider that keeps private keys in Azure Key Vault: AD CS certificate authorities, Online Responder, AD FS and more sign without the key ever leaving Key Vault."
+    href="/ksp/"
+  />
+</CardGrid>
+
+## Popular
+
+<CardGrid>
+  <LinkCard title="Quick start" description="An AD CS root CA on a Key Vault key in five steps." href="/ksp/get-started/quickstart/" />
+  <LinkCard title="Migrate an existing CA" description="Move a CA key to Key Vault in place, with rollback." href="/ksp/setups/adcs-migrate-existing-ca/" />
+  <LinkCard title="Setups" description="AD CS, Online Responder, AD FS, DNSSEC and more." href="/ksp/setups/" />
+  <LinkCard title="Troubleshooting" description="Symptoms, event ids, debug tracing, support bundle." href="/ksp/operations/troubleshooting/" />
+</CardGrid>
+
+<CardGrid>
+  <Card title="Tested, as written" icon="approve-check">
+    Commands in the guides run on real Azure VMs on every build, exactly as documented.
+  </Card>
+  <Card title="Support" icon="email">
+    Support with a response time, setup and migration help: [support@secotron.eu](mailto:support@secotron.eu).
+    More at [secotron.eu](https://www.secotron.eu).
+  </Card>
+</CardGrid>

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+products/
+src/generated/
+# Imported from the product repositories at build time (scripts/import-products.mjs)
+src/content/docs/*/

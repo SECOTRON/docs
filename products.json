@@ -1,0 +1,11 @@
+[
+  {
+    "id": "ksp",
+    "label": "Azure Key Vault KSP",
+    "description": "A Windows CNG Key Storage Provider that keeps private keys in Azure Key Vault: AD CS, Online Responder, AD FS and more sign without the key ever leaving Key Vault.",
+    "repo": "SECOTRON/azure-key-vault-key-storage-provider",
+    "ref": "main",
+    "docs": "docs",
+    "icon": "seti:lock"
+  }
+]

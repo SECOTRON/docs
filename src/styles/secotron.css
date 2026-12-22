@@ -1,0 +1,61 @@
+/* SECOTRON branding, aligned with www.secotron.eu: navy background, blue accent (#3E92CC dark,
+   #30638E light), Poppins headings, Inter body. */
+:root {
+  --sl-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --secotron-heading: 'Poppins', var(--sl-font);
+}
+
+/* Dark mode (default on secotron.eu) */
+:root,
+::backdrop {
+  --sl-color-accent-low: #12284a;
+  --sl-color-accent: #3e92cc;
+  --sl-color-accent-high: #b9dcf3;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e4e6eb;
+  --sl-color-gray-2: #b0b3c1;
+  --sl-color-gray-3: #8a90a8;
+  --sl-color-gray-4: #555c7a;
+  --sl-color-gray-5: #2a3152;
+  --sl-color-gray-6: #151a35;
+  --sl-color-black: #0a0e27;
+}
+
+/* Light mode */
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --sl-color-accent-low: #d4e6f5;
+  --sl-color-accent: #30638e;
+  --sl-color-accent-high: #183a57;
+  --sl-color-white: #0b1220;
+  --sl-color-gray-1: #1c2a3d;
+  --sl-color-gray-2: #3a4b61;
+  --sl-color-gray-3: #5b6b80;
+  --sl-color-gray-4: #8b99ab;
+  --sl-color-gray-5: #c4cfdc;
+  --sl-color-gray-6: #e8eef6;
+  --sl-color-gray-7: #f1f5fa;
+  --sl-color-black: #f6f8fc;
+}
+
+h1,
+h2,
+h3,
+.site-title,
+.hero h1 {
+  font-family: var(--secotron-heading);
+}
+
+.site-title img {
+  height: 2rem;
+  width: auto;
+}
+
+/* Hero title in the site's gradient */
+.hero h1 {
+  background: linear-gradient(135deg, #30638e 0%, #3e92cc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
