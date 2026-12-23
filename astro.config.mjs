@@ -21,19 +21,34 @@ export default defineConfig({
       description: 'Documentation for SECOTRON products.',
       logo: { src: './src/assets/secotron-logo.png', alt: 'SECOTRON' },
       favicon: '/favicon.png',
-      customCss: [
-        '@fontsource-variable/inter',
-        '@fontsource/poppins/600.css',
-        '@fontsource/poppins/700.css',
-        './src/styles/secotron.css',
-      ],
+      // www.secotron.eu's default "Crisp System" type: Inter body and headings, JetBrains Mono code.
+      customCss: ['@fontsource-variable/inter', '@fontsource/jetbrains-mono/400.css', './src/styles/secotron.css'],
+      // Code blocks in the website's code colours (--code-bg / --code-border), one theme per mode.
+      expressiveCode: {
+        themes: ['github-dark', 'github-light'],
+        styleOverrides: {
+          borderRadius: '8px',
+          borderColor: 'var(--secotron-code-border)',
+          codeBackground: 'var(--secotron-code-bg)',
+          codeFontFamily: 'var(--sl-font-mono)',
+          frames: {
+            editorTabBarBackground: 'var(--secotron-code-bg)',
+            terminalTitlebarBackground: 'var(--secotron-code-bg)',
+            terminalBackground: 'var(--secotron-code-bg)',
+            frameBoxShadowCssValue: 'none',
+          },
+        },
+      },
       social: [
         { icon: 'github', label: 'GitHub', href: 'https://github.com/SECOTRON' },
         { icon: 'email', label: 'Support', href: 'mailto:support@secotron.eu' },
       ],
       editLink: undefined,
       lastUpdated: false,
-      head: [{ tag: 'meta', attrs: { name: 'theme-color', content: '#0a0e27' } }],
+      head: [
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#0a0e27', media: '(prefers-color-scheme: dark)' } },
+        { tag: 'meta', attrs: { name: 'theme-color', content: '#f6f8fc', media: '(prefers-color-scheme: light)' } },
+      ],
       plugins: [
         starlightSidebarTopics(
           products.map((p) => ({ id: p.id, label: p.label, link: `/${p.id}/`, icon: p.icon, items: sidebars[p.id] })),
