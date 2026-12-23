@@ -48,6 +48,8 @@ export default defineConfig({
       head: [
         { tag: 'meta', attrs: { name: 'theme-color', content: '#0a0e27', media: '(prefers-color-scheme: dark)' } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#f6f8fc', media: '(prefers-color-scheme: light)' } },
+        // A few easter eggs (π, Konami code, console greeting): see public/easter-egg.js.
+        { tag: 'script', attrs: { src: '/easter-egg.js', defer: true } },
       ],
       plugins: [
         starlightSidebarTopics(
