@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Key Heist | SECOTRON</title>
+<link rel="icon" href="/favicon.png">
+<style>
+  :root { --bg:#0a0e27; --panel:#151a35; --text:#e4e6eb; --muted:#8a90a8; --blue:#3e92cc; --gold:#c29532; --mint:#97d8c4; --red:#ff6b6b; --wall:#2a3152; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { margin: 0; font-size: 1.6rem; } h1 span { color: var(--gold); }
+  .sub { color: var(--muted); margin: 2px 0 14px; }
+  .hud { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 13px/1.4 "JetBrains Mono", ui-monospace, monospace; margin-bottom: 8px; }
+  .hud b { color: var(--mint); font-weight: 600; }
+  .stage { position: relative; }
+  canvas { display: block; width: 100%; height: auto; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: #0d1330; image-rendering: pixelated; }
+  .log { font: 12.5px/1.45 "JetBrains Mono", ui-monospace, monospace; color: var(--muted); background: var(--panel); border-radius: 10px; padding: 8px 12px; margin-top: 10px; min-height: 5.4em; }
+  .log div:first-child { color: var(--text); }
+  .modal { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(5,8,22,.78); border-radius: 12px; }
+  .modal[hidden] { display: none; }
+  .card { width: min(440px, 92%); background: var(--panel); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 18px 20px; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .card h2 { margin: 0 0 6px; font-size: 1.25rem; }
+  .card p { margin: 6px 0; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; padding: 7px 14px; border: 1px solid rgba(255,255,255,.18); background: transparent; color: var(--text); }
+  button.primary { background: linear-gradient(135deg,#30638e,#3e92cc); border-color: transparent; }
+  button.danger { border-color: rgba(255,107,107,.5); color: var(--red); }
+  button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .pad { display: none; grid-template-columns: repeat(3, 52px); gap: 6px; justify-content: center; margin-top: 12px; }
+  .pad button { height: 46px; padding: 0; font-size: 1.2rem; }
+  @media (hover: none) { .pad { display: grid; } }
+  .legend { color: var(--muted); font-size: 13px; margin-top: 12px; }
+  .legend i { font-style: normal; display: inline-block; width: 1.4em; text-align: center; }
+  a { color: var(--blue); }
+  footer { margin-top: 18px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Key <span>Heist</span></h1>
+  <p class="sub">Get into the vault and walk out with the private key. How hard can it be?</p>
+  <div class="hud" aria-live="polite">
+    <span>Level <b id="h-level">1</b>/3</span>
+    <span>Access <b id="h-items">0/3</b></span>
+    <span>Signatures <b id="h-sigs">0</b></span>
+    <span>Exports denied <b id="h-denied">0</b></span>
+    <span>Caught <b id="h-caught">0</b></span>
+  </div>
+  <div class="stage">
+    <canvas id="c" width="640" height="448" aria-label="Key Heist game board. Use arrow keys or WASD to move."></canvas>
+    <div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <h2 id="m-title"></h2><div id="m-body"></div><div class="btns" id="m-btns"></div>
+    </div></div>
+  </div>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="pad" aria-label="Move">
+    <span></span><button data-d="0,-1" aria-label="Up">↑</button><span></span>
+    <button data-d="-1,0" aria-label="Left">←</button><button data-d="0,1" aria-label="Down">↓</button><button data-d="1,0" aria-label="Right">→</button>
+  </div>
+  <p class="legend">
+    <i style="color:#97d8c4">●</i> you &nbsp; <i style="color:#c29532">◆</i> access you need (token, PIM, network) &nbsp;
+    <i style="color:#ff6b6b">▲</i> guards, and what they see &nbsp; <i style="color:#3e92cc">▣</i> the vault &nbsp; R restarts the level
+  </p>
+  <footer>An easter egg of <a href="/">docs.secotron.eu</a>. Spoiler: <a href="/ksp/security/security-model/">how it really works</a>.</footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  var T = 32, W = 20, H = 14;
+  // # wall, . floor, P start, V vault, 1/2/3 access items, h/v guards (patrol horizontally/vertically)
+  var LEVELS = [
+    { name: 'The tenant', maps: [
+      '####################',
+      '#P....#............#',
+      '#.....#..h.........#',
+      '#.....#.......####.#',
+      '#..1..#.......#3...#',
+      '#.....####....#....#',
+      '#..............v...#',
+      '#.....##.#.........#',
+      '#.....#..#....######',
+      '#..h..#..#.........#',
+      '#.....#2.#.........#',
+      '#.....####....h...V#',
+      '#..................#',
+      '####################'] },
+    { name: 'The subscription', maps: [
+      '####################',
+      '#P.#.........#.....#',
+      '#..#..h......#..3..#',
+      '#..#.........#.....#',
+      '#..#####..####..v..#',
+      '#......#..#........#',
+      '#.1....#..#..#######',
+      '#......#..#........#',
+      '####.###..####.h...#',
+      '#.........v........#',
+      '#.h.......#........#',
+      '#..####...#..####..#',
+      '#..#2.....#..#V....#',
+      '####################'] },
+    { name: 'The HSM', maps: [
+      '####################',
+      '#P....h.......#...3#',
+      '#.............#.v..#',
+      '#.######..###.#....#',
+      '#.#....#..#.#.#.####',
+      '#.#.1..#..#.#......#',
+      '#.#....v..#.####...#',
+      '#.##.###..#....#.h.#',
+      '#.........h....#...#',
+      '#####.######...#...#',
+      '#2..#......v...#.###',
+      '#...#..........#..V#',
+      '#.h.....####.......#',
+      '####################'] },
+  ];
+  var ITEMS = { '1': 'a managed identity token', '2': 'a PIM activation (Key Vault Crypto Officer, 1 hour)', '3': 'network access via the private endpoint' };
+  var GUARDS = ['Defender for Cloud', 'Conditional Access', 'an RBAC sentry', 'Entra ID Protection', 'a SOC analyst with coffee', 'Azure Policy'];
+  var CAUGHT = [
+    'Sign-in blocked: risk level high. Back to the start.',
+    'Alert: anomalous Key Vault access from an unusual location.',
+    'Access denied: you are not in the role assignment.',
+    'A SOC analyst saw you. They put down their coffee.',
+    'Conditional Access: compliant device required.',
+    'Defender raised an incident. It has your name on it.',
+  ];
+  var EXPORT = [
+    'POST /keys/root-ca-r1/export → 403 Forbidden. The key is not exportable.',
+    'NCryptExportKey → NTE_NOT_SUPPORTED. There is nothing here to export.',
+    'Tried the backup endpoint. You get an encrypted blob only another Key Vault in the same geography can read.',
+    'Tried mimikatz. It is looking for keys on the server. They are not on the server.',
+    'Asked nicely. Still 403. The audit log noted that you asked nicely.',
+  ];
+
+  var cv = document.getElementById('c'), cx = cv.getContext('2d');
+  var logEl = document.getElementById('log');
+  var modal = document.getElementById('modal'), mTitle = document.getElementById('m-title'), mBody = document.getElementById('m-body'), mBtns = document.getElementById('m-btns');
+  var st = { level: 0, sigs: 0, denied: 0, caught: 0, exportTry: 0 };
+  var grid, player, items, guards, have, busy = false;
+
+  function log(msg) {
+    var d = document.createElement('div'); d.textContent = msg;
+    logEl.insertBefore(d, logEl.firstChild);
+    while (logEl.children.length > 4) logEl.removeChild(logEl.lastChild);
+  }
+  function hud() {
+    document.getElementById('h-level').textContent = st.level + 1;
+    document.getElementById('h-items').textContent = have.length + '/3';
+    document.getElementById('h-sigs').textContent = st.sigs;
+    document.getElementById('h-denied').textContent = st.denied;
+    document.getElementById('h-caught').textContent = st.caught;
+  }
+
+  function load(n) {
+    var rows = LEVELS[n].maps; grid = []; items = {}; guards = []; have = [];
+    for (var y = 0; y < H; y++) {
+      grid.push([]);
+      for (var x = 0; x < W; x++) {
+        var ch = rows[y][x];
+        grid[y].push(ch === '#' ? '#' : ch === 'V' ? 'V' : '.');
+        if (ch === 'P') player = { x: x, y: y };
+        if (ch === '1' || ch === '2' || ch === '3') items[x + ',' + y] = ch;
+        if (ch === 'h' || ch === 'v') guards.push({ x: x, y: y, dx: ch === 'h' ? 1 : 0, dy: ch === 'v' ? 1 : 0, name: GUARDS[(guards.length + n) % GUARDS.length] });
+      }
+    }
+    log('Level ' + (n + 1) + ': ' + LEVELS[n].name + '. Collect all three accesses, then reach the vault.');
+    hud(); draw();
+  }
+
+  function wall(x, y) { return x < 0 || y < 0 || x >= W || y >= H || grid[y][x] === '#'; }
+  function sight(g) { // tiles a guard sees: 4 ahead, stopped by walls
+    var out = [];
+    for (var i = 1; i <= 4; i++) { var x = g.x + g.dx * i, y = g.y + g.dy * i; if (wall(x, y)) break; out.push(x + ',' + y); }
+    return out;
+  }
+  function seen() {
+    for (var i = 0; i < guards.length; i++) {
+      var g = guards[i];
+      if (g.x === player.x && g.y === player.y) return g;
+      if (sight(g).indexOf(player.x + ',' + player.y) >= 0) return g;
+    }
+    return null;
+  }
+  function moveGuards() {
+    guards.forEach(function (g) {
+      if (wall(g.x + g.dx, g.y + g.dy) || grid[g.y + g.dy][g.x + g.dx] === 'V') { g.dx = -g.dx; g.dy = -g.dy; }
+      if (!wall(g.x + g.dx, g.y + g.dy)) { g.x += g.dx; g.y += g.dy; }
+    });
+  }
+
+  function step(dx, dy) {
+    if (busy) return;
+    var nx = player.x + dx, ny = player.y + dy;
+    if (wall(nx, ny)) return;
+    if (grid[ny][nx] === 'V') {
+      if (have.length < 3) { log('The vault says no: missing ' + (3 - have.length) + ' of 3 accesses.'); return; }
+      player.x = nx; player.y = ny; draw(); return vault();
+    }
+    player.x = nx; player.y = ny;
+    var k = nx + ',' + ny;
+    if (items[k]) { have.push(items[k]); log('Got ' + ITEMS[items[k]] + '.'); delete items[k]; }
+    var g = seen() || (moveGuards(), seen());
+    hud(); draw();
+    if (g) caught(g);
+  }
+
+  function caught(g) {
+    st.caught++; hud(); busy = true;
+    var msg = CAUGHT[(Math.random() * CAUGHT.length) | 0];
+    show('Caught by ' + g.name, '<p>' + msg + '</p>', [['Try again', 'primary', function () { busy = false; load(st.level); }]]);
+  }
+
+  function vault() {
+    busy = true;
+    show('You are in the vault', '<p>The key <code>root-ca-r1</code> is right there. HSM-backed, FIPS 140-3 Level 3.</p><p>What now?</p>', [
+      ['Export the private key', 'danger', exportKey],
+      ['Sign something', 'primary', signIt],
+    ]);
+  }
+  function exportKey() {
+    st.denied++; hud();
+    var msg = EXPORT[st.exportTry++ % EXPORT.length];
+    log(msg);
+    show('Export denied', '<p>' + msg + '</p><p>The private key never leaves Key Vault.</p>', [
+      ['Try again', 'danger', exportKey],
+      ['Fine. Sign something', 'primary', signIt],
+    ]);
+  }
+  function signIt() {
+    st.sigs++; hud();
+    log('POST /keys/root-ca-r1/sign → 200 OK. One signature, one row in the audit log.');
+    if (st.level < LEVELS.length - 1) {
+      show('Signed', '<p>Key Vault signed your hash. You got a signature, not the key, and the audit log has your name and the time.</p>', [
+        ['Next level', 'primary', function () { busy = false; hide(); st.level++; load(st.level); }],
+      ]);
+    } else {
+      show('Heist complete?', '<p>You leave with <b>' + st.sigs + '</b> signature' + (st.sigs === 1 ? '' : 's') + ', <b>' + st.denied + '</b> denied export' + (st.denied === 1 ? '' : 's') +
+        ' and <b>' + st.caught + '</b> run-in' + (st.caught === 1 ? '' : 's') + ' with security.</p><p>Number of private keys stolen: <b>0</b>. Every signature is in the audit log. ' +
+        'That is the whole point of the <a href="/ksp/">Azure Key Vault KSP</a>.</p>', [
+        ['Play again', 'primary', function () { busy = false; hide(); st = { level: 0, sigs: 0, denied: 0, caught: 0, exportTry: 0 }; load(0); }],
+      ]);
+    }
+  }
+
+  function show(title, html, buttons) {
+    mTitle.textContent = title; mBody.innerHTML = html; mBtns.textContent = '';
+    buttons.forEach(function (b) {
+      var el = document.createElement('button'); el.type = 'button'; el.textContent = b[0]; el.className = b[1];
+      el.addEventListener('click', function () { if (b[0] === 'Try again' && b[1] === 'primary') hide(); b[2](); });
+      mBtns.appendChild(el);
+    });
+    modal.hidden = false; mBtns.firstChild.focus();
+  }
+  function hide() { modal.hidden = true; cv.focus(); }
+
+  function draw() {
+    cx.fillStyle = '#0d1330'; cx.fillRect(0, 0, cv.width, cv.height);
+    var view = {}; guards.forEach(function (g) { sight(g).forEach(function (k) { view[k] = 1; }); });
+    for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+      var c = grid[y][x];
+      if (c === '#') { cx.fillStyle = '#2a3152'; cx.fillRect(x * T, y * T, T, T); cx.fillStyle = '#323a60'; cx.fillRect(x * T, y * T, T, 3); }
+      else if (view[x + ',' + y]) { cx.fillStyle = 'rgba(255,107,107,.16)'; cx.fillRect(x * T, y * T, T, T); }
+      if (c === 'V') {
+        var open = have.length === 3;
+        cx.fillStyle = open ? '#3e92cc' : '#30638e'; cx.fillRect(x * T + 4, y * T + 4, T - 8, T - 8);
+        cx.strokeStyle = '#b9dcf3'; cx.lineWidth = 2; cx.strokeRect(x * T + 4, y * T + 4, T - 8, T - 8);
+        cx.fillStyle = '#0a0e27'; cx.font = 'bold 14px ui-monospace, monospace'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.fillText(open ? '🔓' : '🔒', x * T + T / 2, y * T + T / 2 + 1);
+      }
+    }
+    Object.keys(items).forEach(function (k) {
+      var p = k.split(','), x = +p[0], y = +p[1];
+      cx.fillStyle = '#c29532'; cx.beginPath();
+      cx.moveTo(x * T + T / 2, y * T + 6); cx.lineTo(x * T + T - 7, y * T + T / 2); cx.lineTo(x * T + T / 2, y * T + T - 6); cx.lineTo(x * T + 7, y * T + T / 2); cx.closePath(); cx.fill();
+    });
+    guards.forEach(function (g) {
+      var cxp = g.x * T + T / 2, cyp = g.y * T + T / 2, a = Math.atan2(g.dy, g.dx);
+      cx.save(); cx.translate(cxp, cyp); cx.rotate(a); cx.fillStyle = '#ff6b6b';
+      cx.beginPath(); cx.moveTo(11, 0); cx.lineTo(-9, -9); cx.lineTo(-9, 9); cx.closePath(); cx.fill(); cx.restore();
+    });
+    cx.fillStyle = '#97d8c4'; cx.beginPath(); cx.arc(player.x * T + T / 2, player.y * T + T / 2, 10, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#0a0e27'; cx.fillRect(player.x * T + 11, player.y * T + 13, 10, 3); // the mask
+  }
+
+  var KEYS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0] };
+  document.addEventListener('keydown', function (e) {
+    var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === 'r' && !busy) { load(st.level); return; }
+    if (KEYS[k] && !busy) { e.preventDefault(); step(KEYS[k][0], KEYS[k][1]); }
+  });
+  document.querySelectorAll('.pad button').forEach(function (b) {
+    b.addEventListener('click', function () { var d = b.getAttribute('data-d').split(','); step(+d[0], +d[1]); });
+  });
+  cv.tabIndex = 0;
+  load(0);
+})();
+</script>
+</body>
+</html>
