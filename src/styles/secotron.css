@@ -1,61 +1,196 @@
-/* SECOTRON branding, aligned with www.secotron.eu: navy background, blue accent (#3E92CC dark,
-   #30638E light), Poppins headings, Inter body. */
+/* SECOTRON branding for docs.secotron.eu, aligned with www.secotron.eu assets/css/main.css
+   (default "Crisp System" scheme: Inter body + Inter 700 headings, JetBrains Mono code).
+   Dark is the default (as on the website); light follows body.theme-light of the website. */
+
 :root {
-  --sl-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --sl-font: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --sl-font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
-  --secotron-heading: 'Poppins', var(--sl-font);
+  --secotron-gold: #c29532;
+  --secotron-gold-soft: rgba(194, 149, 50, 0.14);
+  --secotron-deep: #30638e;
+  --secotron-blue: #3e92cc;
+  --secotron-teal: #437c90;
+  --secotron-mint: #97d8c4;
+  --secotron-gradient: linear-gradient(135deg, #30638e 0%, #3e92cc 100%);
+  --secotron-gradient-gold: linear-gradient(135deg, #c29532 0%, #30638e 100%);
+  --secotron-radius: 12px;
 }
 
-/* Dark mode (default on secotron.eu) */
+/* ---------- Dark (default) ---------- */
 :root,
 ::backdrop {
   --sl-color-accent-low: #12284a;
   --sl-color-accent: #3e92cc;
   --sl-color-accent-high: #b9dcf3;
   --sl-color-white: #ffffff;
-  --sl-color-gray-1: #e4e6eb;
-  --sl-color-gray-2: #b0b3c1;
+  --sl-color-gray-1: #e4e6eb;   /* website --text-primary */
+  --sl-color-gray-2: #b0b3c1;   /* website --text-secondary */
   --sl-color-gray-3: #8a90a8;
   --sl-color-gray-4: #555c7a;
   --sl-color-gray-5: #2a3152;
-  --sl-color-gray-6: #151a35;
-  --sl-color-black: #0a0e27;
+  --sl-color-gray-6: #151a35;   /* website --bg-secondary */
+  --sl-color-black: #0a0e27;    /* website --bg-primary */
+
+  /* Asides: website admonitions (info / notice / warning) + brand gold for tips */
+  --sl-color-blue-low: #0c2a3f;   --sl-color-blue: #38bdf8;   --sl-color-blue-high: #bae6fd;
+  --sl-color-green-low: #0d2a1a;  --sl-color-green: #22c55e;  --sl-color-green-high: #bbf7d0;
+  --sl-color-orange-low: #3a2806; --sl-color-orange: #f59e0b; --sl-color-orange-high: #fde68a;
+  --sl-color-purple-low: #2a2210; --sl-color-purple: #c29532; --sl-color-purple-high: #ecd9a6;
+  --sl-color-red-low: #3b1219;    --sl-color-red: #ff6b6b;    --sl-color-red-high: #ffd0d0;
+
+  --sl-color-text-accent: #3e92cc;                  /* links as on the website, not accent-high */
+  --sl-color-bg-nav: rgba(10, 14, 39, 0.8);         /* .main-nav */
+  --sl-color-bg-sidebar: #0a0e27;
+  --sl-color-hairline: rgba(255, 255, 255, 0.1);
+  --sl-color-hairline-light: rgba(255, 255, 255, 0.08);
+  --sl-color-bg-inline-code: rgba(62, 146, 204, 0.1);
+  --secotron-code-bg: #111827;
+  --secotron-code-border: rgba(148, 163, 184, 0.22);
+  --secotron-table-head: rgba(255, 255, 255, 0.04);
+  --secotron-table-hover: rgba(255, 255, 255, 0.03);
+  --secotron-card: rgba(21, 26, 53, 0.6);
+  --secotron-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
 }
 
-/* Light mode */
+/* ---------- Light ---------- */
 :root[data-theme='light'],
 [data-theme='light'] ::backdrop {
   --sl-color-accent-low: #d4e6f5;
   --sl-color-accent: #30638e;
   --sl-color-accent-high: #183a57;
   --sl-color-white: #0b1220;
-  --sl-color-gray-1: #1c2a3d;
-  --sl-color-gray-2: #3a4b61;
+  --sl-color-gray-1: #0b1220;   /* website light --text-primary */
+  --sl-color-gray-2: #3a4b61;   /* website light --text-secondary */
   --sl-color-gray-3: #5b6b80;
   --sl-color-gray-4: #8b99ab;
   --sl-color-gray-5: #c4cfdc;
-  --sl-color-gray-6: #e8eef6;
+  --sl-color-gray-6: #e8eef6;   /* website light --bg-secondary */
   --sl-color-gray-7: #f1f5fa;
-  --sl-color-black: #f6f8fc;
+  --sl-color-black: #f6f8fc;    /* website light --bg-primary */
+
+  --sl-color-blue-low: #dcebf7;   --sl-color-blue: #30638e;   --sl-color-blue-high: #183a57;
+  --sl-color-green-low: #dcf5e6;  --sl-color-green: #15803d;  --sl-color-green-high: #14532d;
+  --sl-color-orange-low: #fdf0d5; --sl-color-orange: #b45309; --sl-color-orange-high: #7a4a00;
+  --sl-color-purple-low: #f7efdc; --sl-color-purple: #a87f22; --sl-color-purple-high: #5c4410;
+  --sl-color-red-low: #fbe1e1;    --sl-color-red: #d64545;    --sl-color-red-high: #7f1d1d;
+
+  --sl-color-text-accent: #30638e;
+  --sl-color-bg-nav: rgba(255, 255, 255, 0.78);
+  --sl-color-bg-sidebar: #f6f8fc;
+  --sl-color-hairline: rgba(15, 23, 42, 0.16);      /* website light --border-color */
+  --sl-color-hairline-light: rgba(15, 23, 42, 0.08);
+  --sl-color-bg-inline-code: rgba(48, 99, 142, 0.1);
+  --secotron-code-bg: #eef2f7;
+  --secotron-code-border: rgba(15, 23, 42, 0.18);
+  --secotron-table-head: rgba(15, 23, 42, 0.04);
+  --secotron-table-hover: rgba(15, 23, 42, 0.03);
+  --secotron-card: rgba(255, 255, 255, 0.78);
+  --secotron-shadow: 0 8px 32px rgba(15, 23, 42, 0.1);
 }
 
-h1,
-h2,
-h3,
-.site-title,
-.hero h1 {
-  font-family: var(--secotron-heading);
-}
+/* ---------- Typography ---------- */
+h1, h2, h3, h4, h5, h6, .site-title { font-family: var(--sl-font); font-weight: 700; }
+.sl-markdown-content h2 { color: var(--sl-color-accent); }         /* .post-content h2 */
+.sl-markdown-content li::marker { color: var(--sl-color-accent); }
 
-.site-title img {
-  height: 2rem;
-  width: auto;
+/* Header: frosted navy bar as .main-nav */
+header.header {
+  /* unprefixed only: next to a -webkit- copy the CSS minifier keeps just the prefixed one,
+     which Chromium ignores */
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--sl-color-hairline);
 }
+mobile-starlight-toc nav { backdrop-filter: blur(10px); }
+.site-title { letter-spacing: 0.01em; gap: 0.6rem; }
+/* Brand name in the blue gradient, as .nav-logo .brand-name on the website's inner pages */
+.site-title span {
+  background: var(--secotron-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+:root[data-theme='light'] .site-title span { background-image: linear-gradient(135deg, #3e92cc 0%, #30638e 100%); }
+.site-title img { height: 38px; width: auto; }
 
 /* Hero title in the site's gradient */
 .hero h1 {
-  background: linear-gradient(135deg, #30638e 0%, #3e92cc 100%);
+  background: var(--secotron-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
+:root[data-theme='light'] .hero h1 { background-image: linear-gradient(135deg, #3e92cc 0%, #30638e 100%); }
+
+/* ---------- Buttons (.btn: 10px radius; primary gold-to-blue, minimal as .btn-ghost) ---------- */
+.sl-link-button { border-radius: 10px; font-weight: 600; border-width: 2px; transition: transform 0.15s ease; }
+.sl-link-button:hover { transform: translateY(-2px); }
+.sl-link-button.primary { background: var(--secotron-gradient-gold); border-color: transparent; color: #fff; box-shadow: var(--secotron-shadow); }
+.sl-link-button.secondary,
+.sl-link-button.minimal { border: 2px solid var(--sl-color-accent); color: var(--sl-color-accent); background: transparent; }
+.sl-link-button.minimal { padding-inline: 1.25rem; }
+@media (prefers-reduced-motion: reduce) { .sl-link-button:hover { transform: none; } }
+
+/* ---------- Links (.post-content a) ---------- */
+.sl-markdown-content a:not(.sl-link-card a, .sl-link-button, .sl-anchor-link, .card-grid a) {
+  color: var(--sl-color-text-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.sl-markdown-content a:not(.sl-link-card a, .sl-link-button, .sl-anchor-link, .card-grid a):hover {
+  text-decoration-color: transparent;
+}
+
+/* ---------- Inline code ---------- */
+.sl-markdown-content :not(pre) > code {
+  background: var(--sl-color-bg-inline-code);
+  color: var(--sl-color-accent);
+  border: 0;
+  border-radius: 4px;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.9em;
+}
+
+/* ---------- Tables ---------- */
+.sl-markdown-content table { border-collapse: separate; border-spacing: 0; font-size: 0.95rem; }
+.sl-markdown-content th,
+.sl-markdown-content td { border: 0; border-bottom: 1px solid var(--sl-color-hairline-light); padding: 0.75rem 1rem; }
+.sl-markdown-content thead th { background: var(--secotron-table-head); color: var(--sl-color-gray-1); text-align: left; }
+.sl-markdown-content tbody tr:hover { background: var(--secotron-table-hover); }
+
+/* ---------- Asides (website .admonition / .callout) ---------- */
+.starlight-aside { border-inline-start-width: 4px; border-radius: 0 var(--secotron-radius) var(--secotron-radius) 0; }
+.starlight-aside__title { text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.75rem; }
+.sl-markdown-content blockquote {
+  border-inline-start: 4px solid var(--sl-color-accent);
+  background: var(--secotron-table-head);
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  color: var(--sl-color-gray-2);
+}
+
+/* ---------- Cards (.card: frosted, rounded, soft shadow) ---------- */
+.card,
+.sl-link-card {
+  background: var(--secotron-card);
+  border: 1px solid var(--sl-color-hairline-light);
+  border-radius: 16px;
+  box-shadow: var(--secotron-shadow);
+}
+.sl-link-card:hover { border-color: var(--sl-color-accent); }
+
+/* ---------- Diagrams: <name>.light.<ext> / <name>.dark.<ext>, swapped with the theme ----------
+   Product pages embed both variants with GitHub's #gh-light-mode-only / #gh-dark-mode-only
+   fragments (so github.com picks the right one); scripts/import-products.mjs strips the fragments
+   and Astro keeps the base name in the hashed asset URL (/_astro/architecture.dark.<hash>.svg),
+   so the variant that does not match Starlight's data-theme is hidden here. */
+.sl-markdown-content img[src*='.dark.'],
+.sl-markdown-content img[src*='.light.'] {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border-radius: var(--secotron-radius);
+}
+:root[data-theme='light'] .sl-markdown-content img[src*='.dark.'],
+:root:not([data-theme='light']) .sl-markdown-content img[src*='.light.'] { display: none; }
