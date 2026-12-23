@@ -24,6 +24,22 @@ const sidebars = {};
 
 const isStub = (p) => /^[A-Z0-9_-]+\.md$/.test(p.split(sep).pop());
 
+// Diagrams in a light and a dark variant are embedded twice, as GitHub shows them:
+//   ![Architecture](diagrams/architecture.light.svg#gh-light-mode-only)
+//   ![Architecture](diagrams/architecture.dark.svg#gh-dark-mode-only)
+// Astro cannot resolve an image path with a fragment, so it is dropped here; the .light./.dark.
+// part of the name survives in the hashed asset URL and src/styles/secotron.css hides the
+// variant that does not match the Starlight theme. A theme fragment on an image whose name does
+// not say the same mode would show in both themes, so it fails the import.
+const themeFragment = /(\]\(|src=["'])((?![a-z]+:)[^)\s"'#]+)#gh-(light|dark)-mode-only(?=[)\s"'])/g;
+const stripThemeFragments = (id, page, text) =>
+  text.replace(themeFragment, (_, open, path, mode) => {
+    if (!new RegExp(`\\.${mode}\\.[a-z]+$`, 'i').test(path)) {
+      errors.push(`${id}: ${page}: ${path}#gh-${mode}-mode-only: name it <name>.${mode}.<ext>`);
+    }
+    return `${open}${path}`;
+  });
+
 for (const product of products) {
   const envDir = process.env[`${product.id.toUpperCase()}_DOCS_DIR`];
   const checkout = join(root, 'products', product.id);
@@ -67,6 +83,7 @@ for (const product of products) {
     const parts = readFileSync(file, 'utf8').split(/(^```[\s\S]*?^```)/m);
     for (let i = 0; i < parts.length; i += 2) {
       parts[i] = parts[i].replace(/\]\(((?![a-z]+:|#|\/)[^)\s]+?\.mdx?(?:#[^)\s]*)?)\)/g, (_, href) => `](${toUrl(page, href)})`);
+      parts[i] = stripThemeFragments(product.id, page, parts[i]);
     }
     writeFileSync(file, parts.join(''));
   }

@@ -52,5 +52,18 @@ KSP_DOCS_DIR=../azure-key-vault-key-storage-provider/docs npm run dev   # use a 
 - `docs/sidebar.json` lists every page: `{ "label", "items": [ "slug" | { "label", "slug" } |
   { "label", "items" } ] }`, slugs relative to `docs/`.
 - UPPERCASE `.md` files are "moved" stubs for old links and are skipped.
+- Diagrams with a light and a dark variant are embedded twice, named `<name>.light.<ext>` and
+  `<name>.dark.<ext>`, with GitHub's theme fragments so github.com shows the right one:
 
-Branding follows [secotron.eu](https://www.secotron.eu): `src/styles/secotron.css`.
+  ```md
+  ![Architecture](diagrams/architecture.light.svg#gh-light-mode-only)
+  ![Architecture](diagrams/architecture.dark.svg#gh-dark-mode-only)
+  ```
+
+  The import drops the fragments (Astro cannot resolve an image path with one) and the theme
+  hides the variant that does not match the light/dark switch. A fragment on a file whose name
+  does not carry the same `.light.`/`.dark.` fails the import. The two files must differ: Astro
+  stores identical files once, under one of the two names. `.drawio` sources are not copied.
+
+Branding follows [secotron.eu](https://www.secotron.eu) (`assets/css/main.css`, default "Crisp
+System" type): `src/styles/secotron.css`, dark by default, light as `body.theme-light`.
