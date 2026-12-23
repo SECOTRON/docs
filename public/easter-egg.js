@@ -17,7 +17,7 @@
     console.log(
       'The private key is not in here either. It never leaves Key Vault.\n' +
         'Testers and bug reports welcome: https://github.com/SECOTRON/azure-key-vault-key-storage-provider/issues\n' +
-        'Tip: try ↑ ↑ ↓ ↓ ← → ← → B A'
+        'Tip: try ↑ ↑ ↓ ↓ ← → ← → B A. Or go straight to /heist/ and try to steal the key yourself.'
     );
   } catch (e) {}
 
@@ -115,6 +115,10 @@
     var a = el('a', null, 'See how that works \u2192');
     a.href = '/ksp/security/security-model/';
     p.appendChild(a);
+    p.appendChild(document.createTextNode(' \u00B7 '));
+    var g = el('a', null, 'Think you can do better? Play Key Heist \u2192');
+    g.href = '/heist/';
+    p.appendChild(g);
     msg.appendChild(p);
     overlay.appendChild(msg);
 
