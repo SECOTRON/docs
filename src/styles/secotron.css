@@ -194,3 +194,80 @@ mobile-starlight-toc nav { backdrop-filter: blur(10px); }
 }
 :root[data-theme='light'] .sl-markdown-content img[src*='.dark.'],
 :root:not([data-theme='light']) .sl-markdown-content img[src*='.light.'] { display: none; }
+
+/* ---------- Easter egg (public/easter-egg.js) ---------- */
+.sx-trigger {
+  position: fixed; right: 14px; bottom: 14px; z-index: 40;
+  width: 32px; height: 32px; display: grid; place-items: center;
+  border: 0; background: transparent; color: var(--sl-color-gray-4);
+  opacity: 0.35; cursor: pointer; transition: opacity 0.2s, color 0.2s;
+}
+.sx-trigger svg { width: 20px; height: 20px; }
+.sx-trigger:hover { opacity: 1; color: var(--secotron-gold); }
+.sx-trigger:focus-visible { opacity: 1; outline: 2px solid var(--sl-color-accent); outline-offset: 2px; border-radius: 6px; }
+@media print { .sx-trigger { display: none; } }
+
+.sx-overlay[hidden], .sx-message[hidden] { display: none !important; }
+.sx-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(5, 8, 22, 0.72); backdrop-filter: blur(2px);
+}
+.sx-stack { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.sx-window {
+  position: absolute; border-radius: 8px; overflow: hidden;
+  background: #0d1330; border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+  font: 12px/1.5 var(--sl-font-mono); color: #97d8c4;
+  transform: rotate(var(--sx-rot)) scale(0.6); opacity: 0;
+  animation: sx-pop 0.35s ease-out forwards, sx-jitter 2.4s steps(2) 0.4s infinite;
+}
+.sx-titlebar {
+  display: flex; align-items: center; gap: 6px; padding: 6px 8px;
+  background: rgba(255, 255, 255, 0.06); color: #e4e6eb; font-size: 10px;
+}
+.sx-dot { width: 8px; height: 8px; border-radius: 50%; }
+.sx-red { background: #ef4444; } .sx-yellow { background: #eab308; } .sx-green { background: #22c55e; }
+.sx-title { margin-left: auto; font-weight: 700; letter-spacing: 0.06em; }
+.sx-badge {
+  margin-left: 4px; padding: 1px 6px; border-radius: 999px; font-weight: 700;
+  background: rgba(194, 149, 50, 0.25); border: 1px solid rgba(194, 149, 50, 0.5); color: #ecd9a6;
+}
+.sx-body { position: relative; padding: 8px 10px 12px; }
+.sx-line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sx-watermark {
+  position: absolute; right: 8px; bottom: 4px; transform: rotate(-8deg);
+  color: rgba(255, 107, 107, 0.35); font-weight: 800; letter-spacing: 0.2em; font-size: 14px;
+}
+.sx-message {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(440px, calc(100vw - 32px)); padding: 20px 22px;
+  background: var(--sl-color-gray-6); color: var(--sl-color-gray-1);
+  border: 1px solid var(--sl-color-hairline); border-radius: var(--secotron-radius);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  animation: sx-fade 0.3s ease-out;
+}
+.sx-msg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.sx-message h2 { margin: 0; font-size: 1.6rem; color: var(--sl-color-red); }
+.sx-message p { margin: 0.75rem 0 0; }
+.sx-message .sx-small { font-size: 0.9rem; }
+.sx-close {
+  border: 0; background: transparent; color: var(--sl-color-gray-3);
+  font-size: 1.6rem; line-height: 1; cursor: pointer; padding: 0 4px;
+}
+.sx-close:hover, .sx-close:focus-visible { color: var(--sl-color-gray-1); }
+.sx-glitch { position: relative; }
+.sx-glitch::before, .sx-glitch::after {
+  content: attr(data-text); position: absolute; inset: 0; overflow: hidden;
+}
+.sx-glitch::before { color: #3e92cc; transform: translate(2px, 0); clip-path: inset(0 0 55% 0); animation: sx-glitch 1.8s infinite steps(2); }
+.sx-glitch::after { color: #c29532; transform: translate(-2px, 0); clip-path: inset(55% 0 0 0); animation: sx-glitch 2.3s infinite reverse steps(2); }
+
+@keyframes sx-pop { to { opacity: 1; transform: rotate(var(--sx-rot)) scale(1); } }
+@keyframes sx-jitter { 50% { filter: hue-rotate(25deg) brightness(1.15); } }
+@keyframes sx-fade { from { opacity: 0; transform: translate(-50%, -46%); } }
+@keyframes sx-glitch { 0% { transform: translate(2px, -1px); } 50% { transform: translate(-2px, 1px); } 100% { transform: translate(1px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sx-window { animation: none; opacity: 1; transform: rotate(var(--sx-rot)); }
+  .sx-message, .sx-glitch::before, .sx-glitch::after { animation: none; }
+}
