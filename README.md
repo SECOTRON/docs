@@ -11,6 +11,7 @@ tests that run them. This repository only assembles them:
 | --- | --- | --- |
 | Azure Key Vault KSP | [/ksp/](https://docs.secotron.eu/ksp/) | [SECOTRON/azure-key-vault-key-storage-provider `docs/`](https://github.com/SECOTRON/azure-key-vault-key-storage-provider/tree/main/docs) |
 | HTTP Client provider | [/httpclient/](https://docs.secotron.eu/httpclient/) | [SECOTRON/terraform-provider-httpclient `website/`](https://github.com/SECOTRON/terraform-provider-httpclient/tree/main/website) |
+| Resource Naming Tool | [/resourcenamingtool/](https://docs.secotron.eu/resourcenamingtool/) | [SECOTRON/terraform-provider-resourcenamingtool `website/`](https://github.com/SECOTRON/terraform-provider-resourcenamingtool/tree/main/website) |
 
 ## How it builds
 
