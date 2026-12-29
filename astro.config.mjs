@@ -4,7 +4,6 @@
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import mermaid from 'astro-mermaid';
 import starlightLinksValidator from 'starlight-links-validator';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
 
@@ -15,7 +14,6 @@ export default defineConfig({
   site: 'https://docs.secotron.eu',
   trailingSlash: 'always',
   integrations: [
-    mermaid({ autoTheme: true }),
     starlight({
       title: 'SECOTRON Docs',
       description: 'Documentation for SECOTRON products.',
