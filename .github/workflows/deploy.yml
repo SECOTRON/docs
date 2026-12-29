@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # One checkout per product in products.json, docs/ only, at main: no submodule drift.
+      # One checkout per product in products.json, docs folder only, at main: no submodule drift.
       - name: Azure Key Vault KSP docs
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,6 +40,14 @@ jobs:
           ref: main
           path: products/ksp
           sparse-checkout: docs
+          persist-credentials: false
+      - name: HTTP Client provider docs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: SECOTRON/terraform-provider-httpclient
+          ref: main
+          path: products/httpclient
+          sparse-checkout: website
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -56,6 +64,7 @@ jobs:
             echo
             printf -- '- %s pages\n' "$(find dist -name index.html | wc -l | tr -d ' ')"
             printf -- '- KSP docs at %s\n' "$(git -C products/ksp rev-parse --short HEAD)"
+            printf -- '- HTTP Client docs at %s\n' "$(git -C products/httpclient rev-parse --short HEAD)"
             printf -- '- trigger: %s\n' "$GITHUB_EVENT_NAME"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

@@ -24,6 +24,11 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
     description="A Windows CNG Key Storage Provider that keeps private keys in Azure Key Vault: AD CS certificate authorities, Online Responder, AD FS and more sign without the key ever leaving Key Vault."
     href="/ksp/"
   />
+  <LinkCard
+    title="HTTP Client provider"
+    description="A generic CRUD provider for Terraform and OpenTofu: manage objects behind any HTTP API that has no provider of its own."
+    href="/httpclient/"
+  />
 </CardGrid>
 
 ## Popular
@@ -37,7 +42,8 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 
 <CardGrid>
   <Card title="Tested, as written" icon="approve-check">
-    Commands in the guides run on real Azure VMs on every build, exactly as documented.
+    Commands in the KSP guides run on real Azure VMs, and every HTTP Client example is checked with Terraform and
+    OpenTofu, on every build.
   </Card>
   <Card title="Support" icon="email">
     Support with a response time, setup and migration help: [support@secotron.eu](mailto:support@secotron.eu).
