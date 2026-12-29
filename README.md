@@ -10,6 +10,7 @@ tests that run them. This repository only assembles them:
 | Product | Section | Pages from |
 | --- | --- | --- |
 | Azure Key Vault KSP | [/ksp/](https://docs.secotron.eu/ksp/) | [SECOTRON/azure-key-vault-key-storage-provider `docs/`](https://github.com/SECOTRON/azure-key-vault-key-storage-provider/tree/main/docs) |
+| HTTP Client provider | [/httpclient/](https://docs.secotron.eu/httpclient/) | [SECOTRON/terraform-provider-httpclient `website/`](https://github.com/SECOTRON/terraform-provider-httpclient/tree/main/website) |
 
 ## How it builds
 

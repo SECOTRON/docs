@@ -7,5 +7,14 @@
     "ref": "main",
     "docs": "docs",
     "icon": "seti:lock"
+  },
+  {
+    "id": "httpclient",
+    "label": "HTTP Client provider",
+    "description": "A generic CRUD provider for Terraform and OpenTofu: manage objects behind any HTTP API that has no provider of its own.",
+    "repo": "SECOTRON/terraform-provider-httpclient",
+    "ref": "main",
+    "docs": "website",
+    "icon": "seti:terraform"
   }
 ]
