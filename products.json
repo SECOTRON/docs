@@ -16,5 +16,14 @@
     "ref": "main",
     "docs": "website",
     "icon": "seti:terraform"
+  },
+  {
+    "id": "resourcenamingtool",
+    "label": "Resource Naming Tool",
+    "description": "Terraform and OpenTofu provider that generates uniform resource names from patterns and components.",
+    "repo": "SECOTRON/terraform-provider-resourcenamingtool",
+    "ref": "main",
+    "docs": "website",
+    "icon": "seti:terraform"
   }
 ]

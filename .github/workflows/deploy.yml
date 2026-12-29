@@ -49,6 +49,14 @@ jobs:
           path: products/httpclient
           sparse-checkout: website
           persist-credentials: false
+      - name: Resource Naming Tool docs
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: SECOTRON/terraform-provider-resourcenamingtool
+          ref: main
+          path: products/resourcenamingtool
+          sparse-checkout: website
+          persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
@@ -65,6 +73,7 @@ jobs:
             printf -- '- %s pages\n' "$(find dist -name index.html | wc -l | tr -d ' ')"
             printf -- '- KSP docs at %s\n' "$(git -C products/ksp rev-parse --short HEAD)"
             printf -- '- HTTP Client docs at %s\n' "$(git -C products/httpclient rev-parse --short HEAD)"
+            printf -- '- Resource Naming Tool docs at %s\n' "$(git -C products/resourcenamingtool rev-parse --short HEAD)"
             printf -- '- trigger: %s\n' "$GITHUB_EVENT_NAME"
           } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
