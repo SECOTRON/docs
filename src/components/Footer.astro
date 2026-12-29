@@ -1,0 +1,22 @@
+---
+// Starlight's footer plus links to the privacy notice and the analytics consent banner.
+import Default from '@astrojs/starlight/components/Footer.astro';
+---
+
+<Default />
+<p class="sx-legal">
+  <a href="https://www.secotron.eu/legal/#cookies">Privacy</a> ·
+  <a href="#" data-consent-settings>Cookie settings</a>
+</p>
+
+<style>
+  .sx-legal {
+    margin-top: 1.5rem;
+    font-size: var(--sl-text-xs);
+    color: var(--sl-color-gray-3);
+    text-align: center;
+  }
+  .sx-legal a {
+    color: var(--sl-color-gray-3);
+  }
+</style>
