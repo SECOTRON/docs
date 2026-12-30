@@ -66,6 +66,7 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: 1
         run: |
           npm ci --no-audit --no-fund
+          npm run check:heist
           npm run build
           {
             echo '## docs.secotron.eu'
